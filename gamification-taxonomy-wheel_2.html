@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gamification Taxonomy Wheel — Toda et al. (2019)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --story-blue:#0061ad; --story-blue-dk:#004e8c;
+    --teal:#01a4ab; --amber:#e8a00e;
+    --grey:#60666d; --filler:#dee0e1; --ink:#23272b;
+    --paper:#f6f8fa; --card:#ffffff;
+    --c-performance:#8e3b9b; --c-ecological:#d4502c; --c-social:#e8a00e;
+    --c-personal:#3f9b4e; --c-fiction:#0061ad;
+    --radius:14px;
+    --shadow:0 1px 2px rgba(20,30,45,.06),0 8px 24px rgba(20,30,45,.08);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    font-family:Arial,Helvetica,sans-serif; color:var(--ink);
+    background:var(--paper); line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,.mont{font-family:"Montserrat",Arial,sans-serif;}
+
+  /* ---------- top bar ---------- */
+  .topbar{background:var(--story-blue); color:#fff; padding:14px 22px;
+    display:flex; align-items:center; gap:16px; flex-wrap:wrap;}
+  .logo{display:flex;align-items:center;gap:11px;text-decoration:none;color:#fff;}
+  .logo .mark{width:38px;height:38px;border-radius:9px;background:#fff;
+    color:var(--story-blue); font-family:"Montserrat";font-weight:700;
+    display:grid;place-items:center;font-size:20px;letter-spacing:-1px;flex:0 0 auto;}
+  .logo .wm{font-family:"Montserrat";font-weight:700;font-size:19px;letter-spacing:.5px;line-height:1;}
+  .logo .wm small{display:block;font-weight:600;font-size:10px;opacity:.85;letter-spacing:1.5px;text-transform:uppercase;}
+  .topbar .strap{margin-left:auto;font-family:"Montserrat";font-weight:700;
+    font-size:12.5px;color:#cfe3f5;text-transform:uppercase;letter-spacing:1px;}
+
+  /* ---------- header / intro ---------- */
+  .head{max-width:1180px;margin:0 auto;padding:26px 22px 4px;}
+  .eyebrow{font-family:"Montserrat";font-weight:700;font-size:11.5px;letter-spacing:2px;
+    text-transform:uppercase;color:var(--teal);margin:0 0 6px;}
+  h1{font-size:clamp(22px,3.4vw,32px);margin:0 0 8px;color:var(--story-blue);font-weight:700;}
+  .sub{color:var(--grey);max-width:64ch;margin:0;font-size:15px;}
+
+  /* ---------- controls ---------- */
+  .controls{max-width:1180px;margin:0 auto;padding:18px 22px 6px;
+    display:flex;gap:10px;flex-wrap:wrap;align-items:center;}
+  .filters{display:flex;gap:8px;flex-wrap:wrap;}
+  .chip{font-family:"Montserrat";font-weight:600;font-size:12.5px;cursor:pointer;
+    border:1.5px solid var(--filler);background:#fff;color:var(--grey);
+    padding:7px 13px;border-radius:999px;display:inline-flex;align-items:center;gap:7px;
+    transition:transform .12s ease, box-shadow .12s ease, border-color .12s;}
+  .chip .dot{width:11px;height:11px;border-radius:50%;background:var(--cc,#999);flex:0 0 auto;}
+  .chip[aria-pressed="true"]{border-color:var(--cc);color:var(--ink);box-shadow:0 0 0 3px color-mix(in srgb,var(--cc) 18%,#fff);}
+  .chip:hover{transform:translateY(-1px);}
+  .chip:focus-visible{outline:3px solid var(--story-blue);outline-offset:2px;}
+  .spacer{flex:1 1 40px;}
+  .btn{font-family:"Montserrat";font-weight:600;font-size:12.5px;cursor:pointer;
+    border:none;border-radius:10px;padding:9px 15px;display:inline-flex;align-items:center;gap:8px;
+    transition:transform .12s, box-shadow .12s, background .12s;}
+  .btn.primary{background:var(--amber);color:#3a2a00;box-shadow:var(--shadow);}
+  .btn.ghost{background:#fff;color:var(--story-blue);border:1.5px solid var(--filler);}
+  .btn:hover{transform:translateY(-1px);}
+  .btn:focus-visible{outline:3px solid var(--story-blue);outline-offset:2px;}
+  .toggle{display:inline-flex;background:#fff;border:1.5px solid var(--filler);border-radius:10px;overflow:hidden;}
+  .toggle button{font-family:"Montserrat";font-weight:600;font-size:12.5px;border:none;background:transparent;
+    color:var(--grey);padding:9px 14px;cursor:pointer;}
+  .toggle button[aria-pressed="true"]{background:var(--story-blue);color:#fff;}
+  .toggle button:focus-visible{outline:3px solid var(--story-blue);outline-offset:-3px;}
+
+  /* ---------- main grid ---------- */
+  .stage{max-width:1180px;margin:0 auto;padding:8px 22px 40px;
+    display:grid;grid-template-columns:minmax(0,1.05fr) minmax(320px,.95fr);gap:26px;align-items:start;}
+  @media(max-width:900px){.stage{grid-template-columns:1fr;}}
+
+  .wheelwrap{position:relative;}
+  svg.wheel{width:100%;height:auto;display:block;}
+  .seg{cursor:pointer;transition:opacity .15s, transform .15s;transform-origin:center;}
+  .seg:focus{outline:none;}
+  .seg.dim{opacity:.18;}
+  .seg-path{transition:filter .15s;}
+  .seg:hover .seg-path,.seg:focus-visible .seg-path{filter:brightness(1.08);}
+  .seg:focus-visible .seg-path{stroke:#111 !important;stroke-width:3 !important;}
+  .seg.active .seg-path{stroke:#111;stroke-width:3;}
+  .seg-label{font-family:"Montserrat";font-weight:600;pointer-events:none;}
+  .cat-label{font-family:"Montserrat";font-weight:700;fill:#fff;pointer-events:none;
+    letter-spacing:.5px;text-transform:uppercase;}
+  .hub-title{font-family:"Montserrat";font-weight:700;fill:#fff;}
+  .hub-sub{font-family:"Montserrat";font-weight:600;fill:#9fb9d4;letter-spacing:2px;}
+
+  /* ---------- detail panel ---------- */
+  .panel{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);
+    overflow:hidden;position:sticky;top:16px;}
+  .panel-empty{padding:40px 28px;text-align:center;color:var(--grey);}
+  .panel-empty .ring{width:54px;height:54px;border-radius:50%;border:3px dashed var(--filler);margin:0 auto 14px;}
+  .panel-head{padding:20px 24px 16px;color:#fff;}
+  .pill{display:inline-flex;align-items:center;gap:7px;font-family:"Montserrat";font-weight:700;
+    font-size:11px;letter-spacing:1.5px;text-transform:uppercase;background:rgba(255,255,255,.22);
+    padding:4px 11px;border-radius:999px;margin-bottom:10px;}
+  .panel-head h2{font-size:25px;margin:0;line-height:1.1;}
+  .panel-head .syn{margin:11px 0 0;display:flex;gap:7px;flex-wrap:wrap;}
+  .syn span{background:rgba(255,255,255,.18);font-size:11.5px;font-family:"Montserrat";font-weight:600;
+    padding:3px 9px;border-radius:6px;}
+  .panel-body{padding:18px 24px 24px;}
+  .def{font-size:15.5px;color:var(--ink);margin:0 0 18px;}
+  .block{margin:0 0 16px;}
+  .block h3{font-size:11.5px;letter-spacing:1.5px;text-transform:uppercase;margin:0 0 6px;
+    display:flex;align-items:center;gap:8px;}
+  .block h3::before{content:"";width:14px;height:3px;border-radius:2px;background:var(--accent,var(--teal));}
+  .block.example h3{color:var(--teal);} .block.example h3::before{background:var(--teal);}
+  .block.howto h3{color:var(--amber);} .block.howto h3::before{background:var(--amber);}
+  .block p{margin:0;font-size:14.5px;color:#34393f;}
+  .block.howto p{color:var(--grey);font-style:italic;}
+  .panel-foot{border-top:1px solid var(--filler);padding:12px 24px;font-size:12px;color:var(--grey);
+    display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;}
+  .navbtns{display:flex;gap:8px;}
+  .navbtns button{font-family:"Montserrat";font-weight:600;font-size:12px;border:1.5px solid var(--filler);
+    background:#fff;color:var(--story-blue);border-radius:8px;padding:6px 11px;cursor:pointer;}
+  .navbtns button:hover{background:var(--paper);}
+  .navbtns button:focus-visible{outline:3px solid var(--story-blue);outline-offset:2px;}
+
+  /* ---------- list view ---------- */
+  .listview{max-width:1180px;margin:0 auto;padding:8px 22px 44px;display:none;}
+  .listview.show{display:block;}
+  .stage.hide{display:none;}
+  .cat-group{margin-bottom:26px;}
+  .cat-group > h2{font-size:14px;letter-spacing:1px;text-transform:uppercase;margin:0 0 12px;
+    display:flex;align-items:center;gap:9px;color:var(--ink);}
+  .cat-group > h2 .swatch{width:15px;height:15px;border-radius:5px;}
+  .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:14px;}
+  .lc{background:#fff;border-radius:12px;box-shadow:var(--shadow);padding:16px 16px 15px;cursor:pointer;
+    border-left:5px solid var(--cc);transition:transform .12s, box-shadow .12s;text-align:left;width:100%;font:inherit;}
+  .lc:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(20,30,45,.12);}
+  .lc:focus-visible{outline:3px solid var(--story-blue);outline-offset:2px;}
+  .lc h3{font-family:"Montserrat";font-weight:700;font-size:16px;margin:0 0 5px;color:var(--ink);}
+  .lc p{margin:0;font-size:13px;color:var(--grey);}
+  .lc.dimmed{display:none;}
+
+  footer.cred{max-width:1180px;margin:0 auto;padding:18px 22px 50px;color:var(--grey);font-size:12.5px;border-top:1px solid var(--filler);}
+  footer.cred a{color:var(--story-blue);}
+  .vh{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;}
+
+  @media (prefers-reduced-motion: reduce){*{transition:none !important;}}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <a class="logo" href="#" aria-label="Story Contracting">
+    <span class="mark">S</span>
+    <span class="wm">STORY<small>Learning &amp; Development</small></span>
+  </a>
+  <span class="strap">Do it right!</span>
+</div>
+
+<div class="head">
+  <p class="eyebrow">Gamification design reference</p>
+  <h1>The Gamification Taxonomy Wheel</h1>
+  <p class="sub">Twenty-one game elements across five dimensions, from Toda et&nbsp;al. (2019). Pick any slice to see what it means, the everyday digital-learning version, and where it lives in a build. Filter a dimension with the chips, or switch to a list for quick scanning.</p>
+</div>
+
+<div class="controls" role="region" aria-label="Wheel controls">
+  <div class="filters" role="group" aria-label="Filter by dimension" id="filters"></div>
+  <span class="spacer"></span>
+  <button class="btn primary" id="surprise" type="button">🎲 Surprise me</button>
+  <div class="toggle" role="group" aria-label="View mode">
+    <button id="vWheel" aria-pressed="true" type="button">Wheel</button>
+    <button id="vList" aria-pressed="false" type="button">List</button>
+  </div>
+</div>
+
+<!-- WHEEL + PANEL -->
+<div class="stage" id="stage">
+  <div class="wheelwrap">
+    <svg class="wheel" id="svg" viewBox="0 0 560 560" role="group" aria-label="Interactive gamification taxonomy wheel. Use Tab to move between elements, Enter or Space to open, and arrow keys to move around the wheel."></svg>
+  </div>
+
+  <aside class="panel" id="panel" aria-live="polite">
+    <div class="panel-empty" id="empty">
+      <div class="ring"></div>
+      <p class="mont" style="margin:0 0 4px;color:var(--ink);font-weight:700;">Choose an element</p>
+      <p style="margin:0;font-size:13.5px;">Click any slice of the wheel — or hit <strong>Surprise me</strong> — to see how it works and how to build it.</p>
+    </div>
+    <div id="detail" hidden></div>
+  </aside>
+</div>
+
+<!-- LIST VIEW -->
+<div class="listview" id="listview" aria-label="Element list"></div>
+
+<footer class="cred">
+  Elements, definitions and design notes adapted from <strong>Toda, A.&nbsp;M. et&nbsp;al. (2019)</strong>, “How to Gamify Learning Systems? An Experience Report using the Design Sprint Method and a Taxonomy for Gamification Elements in Education,” <em>Educational Technology &amp; Society</em>, 22(3), 47–60 (CC&nbsp;BY-NC-ND). Digital-learning examples added for L&amp;D practice. Built for Story Contracting · swap the placeholder <strong>S</strong> mark for the master logo before sharing.
+</footer>
+
+<script>
+const DATA = [{"dimension": "Performance", "concept": "Acknowledgement", "description": "Type of feedback that praises the players’ specific actions.", "synonyms": ["Badges", "Medals", "Trophies"], "example": "When a learner completes a major milestone (e.g. finishes a unit with high accuracy, or completes a “challenge quest”), the system awards a badge (e.g. “Grammar Master,” “Quiz Champ”), and a pop-up “Congratulations!” appears.", "howto": "The Acknowledgment element should be displayed on all pages and will be represented through the achievement feedbacks. Thus, the user will receive immediate notifications of all achievements in the system."}, {"dimension": "Performance", "concept": "Level", "description": "Hierarchical game layers, providing a gradual way for players to obtain new advantages upon advancing", "synonyms": ["Character levels", "Skill level"], "example": "The learner’s XP total determines their “level” (e.g. Novice, Apprentice, Expert, Master). As they accumulate XP, they cross thresholds (say 0–100, 101–250, etc.). Reaching a new level might unlock additional content, privileges, or “cosmetic” features (e.g. the ability to choose a new avatar).", "howto": "The level element should be displayed on the Homepage, represented by phase (bronze, silver, gold, and diamond, respectively)."}, {"dimension": "Performance", "concept": "Point", "description": "Unit used to measure users’ performance", "synonyms": ["Scores", "Number of kills", "Experience points"], "example": "Every time a learner completes a quiz question or completes a module activity, they earn “XP” or “points.” For instance, correct answers +2 XP, just completing the part (regardless of correctness) +1 XP. The current total XP is always visible in the header bar.", "howto": "The Point element should be displayed on all pages (in the fixed header) and should be represented by experience points (XP). The student should earn points for each activity done and extra points if the activity is done correctly (hit the answer)."}, {"dimension": "Performance", "concept": "Progression", "description": "This allows players to locate themselves (and their progress) within a game", "synonyms": ["Progress bars", "Maps", "Steps"], "example": "On the main dashboard, show a progress bar or “mission map” that visualises which modules or lessons the learner has done vs. how many remain. E.g. “You are 40 % through Module 2 of 5” or a tree map showing branching paths and which nodes are completed vs locked.", "howto": "The Progression element should be displayed on the Home and Learn pages and should be represented as a progress bar. The Homepage should be represented by a circular progress bar in the activity tree, indicating how much of each activity group has been completed and how much remains to be completed. In the Learn page, it should be represented by a progress bar, showing how much has been completed and how much is left to complete each activity group."}, {"dimension": "Ecological", "concept": "Chance", "description": "Randomness and probability properties that increase or decrease the odds of certain events", "synonyms": ["Randomness", "Luck", "Fortune"], "example": "After completing a lesson, the learner gets to “spin a wheel” or open one of several “chests” at random to win bonus coins, bonus XP, or hints for harder tasks. The random outcome adds an element of surprise.", "howto": "The Chance element should appear on the Learn page and will consist of a random option offered to the user to increase their prize."}, {"dimension": "Ecological", "concept": "Economy", "description": "Transactions within the game, monetising game values and other elements", "synonyms": ["Markets", "Transaction", "Exchange"], "example": "Learners earn “coins” when they complete tasks or quizzes, which they can “spend” in a virtual store (inside the learning platform) to unlock extra hints, extra challenges, cosmetic items (avatar skins or themes), or “lifelines.”", "howto": "The Economy element should appear on every page and represented by coins that can be used to make in-game purchases."}, {"dimension": "Ecological", "concept": "Imposed Choice", "description": "Decisions that the player is obliged to make in order to advance the game", "synonyms": ["Judgements", "Forced choices (different from Narrative)"], "example": "At certain branching points, the learner must choose between two paths (e.g. “Do you want to take a harder challenge now, or take a review mini-lesson first?”). That choice affects what content comes next (e.g. route A or route B). Or choosing an avatar or specialization that yields different benefits.", "howto": "The Imposed Choice element should be displayed on the Profile page. When viewing their profile for the first time, users should be able to choose an avatar to represent them in the system. This avatar will evolve when using the system. In addition, the student should have to make different types of choices during use (e.g., choosing between chests with coins)."}, {"dimension": "Ecological", "concept": "Rarity", "description": "Limited resources and collectables", "synonyms": ["Limited items", "Rarity", "Collection"], "example": "In the system store, offer rare “power-ups” that are only available occasionally, or via special achievements. E.g. a “rare hint token” that can be used to skip a question, but only a few are produced in the system. Learners might collect rare avatars or decorative items that are limited edition.", "howto": "The Rarity element should appear on the Store page and should be represented as a series of shields. Rare items should be available in the system store with purchase values that can be purchased through coins."}, {"dimension": "Ecological", "concept": "Time Pressure", "description": "Pressure through time in-game", "synonyms": ["Countdowns", "Clock", "Timer"], "example": "Some quizzes or challenges are timed: e.g. “Solve these 10 problems in 3 minutes.” Or weekly deadlines: e.g. “You have until Sunday at midnight to complete this module or risk losing leaderboard points.” A countdown timer appears in the UI.", "howto": "The Time Pressure element should be present on the Home page and should be represented by a weekly countdown (thus associated with the Competition element)."}, {"dimension": "Social", "concept": "Competition", "description": "When two or more players compete against each other towards a common goal", "synonyms": ["Player vs Player", "Scoreboards", "Conflict"], "example": "Maintain a weekly leaderboard showing top earners of XP or fastest quiz solvers. Learners can see their ranking among peers. Or peer vs peer challenges: “Challenge a classmate to beat your quiz score.”", "howto": "The Competition Element should be featured on the homepage and represented by weekly leaderboards with up to 10 students."}, {"dimension": "Social", "concept": "Cooperation", "description": "When two or more players collaborate to achieve a common goal", "synonyms": ["Teamwork", "Co-op missions"], "example": "Learners form small teams or groups to work together on a joint project or group quiz. The platform may reward the team’s collective progress, e.g. if the group completes all tasks, each member gets a bonus.", "howto": "The Cooperation element should be featured on the Homepage and represented by the formation of random teams of up to 5 students."}, {"dimension": "Social", "concept": "Reputation", "description": "Player titles to accumulate in-game", "synonyms": ["Titles", "Status", "Classification"], "example": "As learners progress and earn achievements, they may be granted titles like “Beginner,” “Scholar,” “Expert Contributor,” etc. The title appears next to their name in forums or in class lists. Titles might change depending on performance.", "howto": "The Reputation element should be displayed on the Homepage and should be represented by the student's title/patent display. Different hierarchical levels can be achieved through special sequences in the system."}, {"dimension": "Social", "concept": "Social Pressure", "description": "Pressure through social interactions with another player(s) (playable and non-playable)", "synonyms": ["Peer pressure", "Guilds"], "example": "If a learner drops in ranking relative to peers, the system shows an alert: “You were overtaken by John in this week’s leaderboard!” This nudges the learner to catch up. Or notifications: “Emily is already on module 4 — do you want to catch up?”", "howto": "The Social Pressure element should be displayed on the Profile page and should be represented by an alert message, whenever the user drops in the ranking (is exceeded by a colleague)."}, {"dimension": "Personal", "concept": "Novelty", "description": "New, updated information presented to the player continuously", "synonyms": ["Changes", "Surprises", "Updates"], "example": "Occasionally, insert surprise bonus mini-challenges, new content, or pop-up hints (e.g. when a learner misses three in a row). Or introduce new themed modules (e.g. seasonal or limited-time themes). Or surprise rewards.", "howto": "The Novelty element should appear on the Learn page and the Store page. On the Learn page, it should be represented by hints that will appear when the user misses a sequence of three questions in a row. On the Store page, it should be represented by selling special objects."}, {"dimension": "Personal", "concept": "Objectives", "description": "Guide the players’ actions. Quantifiable or spatial, from short- to long-term", "synonyms": ["Missions", "Quests", "Milestones"], "example": "The platform shows a “Quest Tree” or mission list: e.g. “Complete Module 1,” “Attempt 5 bonus practice problems,” “Score 80% in Quiz A.” These are visible goals the learner can aim for.", "howto": "The Objectives element should be displayed on the Homepage and should be represented by a quest tree. This tree can show the entire sequence of missions the student has in the system."}, {"dimension": "Personal", "concept": "Puzzles", "description": "Challenges within the game that should make a player think", "synonyms": ["Actual puzzles", "Cognitive tasks", "Mysteries"], "example": "Insert mini-puzzle problems interleaved with regular content (e.g. logic puzzles, crosswords, riddles) that relate to the domain (e.g. for language learning, a cryptogram). These are optional challenges, but completing them gives extra XP or coins.", "howto": "The Puzzles element should be presented on the Learn page and should be represented by proposing (non-mandatory) surprise challenges, related to the subject being studied."}, {"dimension": "Personal", "concept": "Renovation", "description": "When players can redo/restart an action", "synonyms": ["Extra life", "Boosts", "Renewal"], "example": "If a learner makes errors in a module or quiz, they can “retry” with no penalty (or minimal cost). Or the system gives them a “bonus life” so they can reattempt tasks they failed. For example, unlimited retries or “revival token” to re-do an activity without penalty.", "howto": "The Renovation element should be displayed on the Learn page and should be represented through the possibility for students to perform activities in which they err. There should be no cost for students to redo the activities they have missed."}, {"dimension": "Personal", "concept": "Sensation", "description": "Use of players’ senses to create new experiences", "synonyms": ["Visual stimulation", "Sound stimulation"], "example": "Provide rich visual feedback (animations, particle effects when a task is completed, sounds for correct/incorrect answers). For example, when a quiz is completed perfectly, play a celebratory animation + sound. Or use theme backgrounds, ambient music, progress animations, etc.", "howto": "The Sensation element should be displayed on the Learn page and should be represented by immediate feedback (visual and audible) regarding each action/response from users, indicating whether they have hit or missed each question."}, {"dimension": "Personal", "concept": "Stats", "description": "Visible information for the player, about their in-game outcomes", "synonyms": ["Results", "Health bar", "Magic bar", "HUD", "Indicators", "Data from the game presented to the user"], "example": "On the learner’s profile or dashboard, show detailed statistics: total XP, number of quizzes taken, correct vs incorrect rate, fastest times, coins earned, ranking history. A “stats panel” shows trends over time (e.g. XP per week).", "howto": "The Stats element should be present on the Profile page and should be represented by all user progress information, which by default will already be displayed on the Profile page."}, {"dimension": "Fiction", "concept": "Narrative", "description": "Order of events happening in a game; i.e., choices influenced by player actions", "synonyms": ["Strategies the player uses to go through a level (stealth or action)", "The good/bad actions influencing the ending", "Karma system (different from Imposed Choice)"], "example": "The course is embedded in a narrative: e.g. the learner is a “space explorer” traveling across planets of knowledge. Completing modules corresponds to discovering new planets; the learner’s choices (e.g. path A vs B) influence future narrative. The learner’s performance or branching choices shape the “story ending.”", "howto": "The narrative element should be presented on the Learn page, represented by the user's ability to do extra activities. At times, when the user completes a quest, they may choose to visit other system pages or immediately do a new quest, for earning extra coins."}, {"dimension": "Fiction", "concept": "Storytelling", "description": "The way the story of the game is told (as a script) within the game, via text, voice, or sensorial resources", "synonyms": ["Stories told through animated scenes", "Audio queues or in-game text queues"], "example": "Between modules or at the start of units, include short story segments (text, voice, animations) that relate to the domain. E.g. in a history course, each lesson begins with a mini-animated vignette (with dialogue) setting the stage. Or your avatar has a backstory and evolves, with cutscenes when milestones are reached.", "howto": "The Storytelling element should be present on the Profile page, represented by the evolution of the avatar (and its story) of a student (thus associated with the Imposed Choice element)."}];
+const CATS = ["Performance","Ecological","Social","Personal","Fiction"];
+const CCOL = {Performance:"#8e3b9b",Ecological:"#d4502c",Social:"#e8a00e",Personal:"#3f9b4e",Fiction:"#0061ad"};
+// text colour over each category fill
+const CTEXT = {Performance:"#fff",Ecological:"#fff",Social:"#3a2a00",Personal:"#fff",Fiction:"#fff"};
+
+const cx=280, cy=280, rOut=255, rIn=168, rHubOut=96, NS="http://www.w3.org/2000/svg";
+let activeFilter=null, activeIndex=null;
+
+function shade(hex,amt){ // amt -1..1, + lighten - darken
+  let c=hex.replace('#',''); let r=parseInt(c.slice(0,2),16),g=parseInt(c.slice(2,4),16),b=parseInt(c.slice(4,6),16);
+  const f=v=> Math.round(amt>=0 ? v+(255-v)*amt : v*(1+amt));
+  return '#'+[f(r),f(g),f(b)].map(v=>v.toString(16).padStart(2,'0')).join('');
+}
+function pol(r,a){return [cx+r*Math.cos(a), cy+r*Math.sin(a)];}
+function arcPath(r0,r1,a0,a1){
+  const [x0,y0]=pol(r1,a0),[x1,y1]=pol(r1,a1),[x2,y2]=pol(r0,a1),[x3,y3]=pol(r0,a0);
+  const large=(a1-a0)>Math.PI?1:0;
+  return `M${x0} ${y0} A${r1} ${r1} 0 ${large} 1 ${x1} ${y1} L${x2} ${y2} A${r0} ${r0} 0 ${large} 0 ${x3} ${y3} Z`;
+}
+function el(tag,attrs){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);return e;}
+
+const svg=document.getElementById('svg');
+const N=DATA.length, step=2*Math.PI/N, start=-Math.PI/2 - step/2; // first wedge centred at top
+
+function buildWheel(){
+  svg.innerHTML='';
+  // category band arcs (group adjacent same-dimension wedges) — DATA is ordered by CATS
+  let i=0;
+  while(i<N){
+    const dim=DATA[i].dimension; let j=i; while(j<N&&DATA[j].dimension===dim)j++;
+    const a0=start+i*step, a1=start+j*step, base=CCOL[dim];
+    // band
+    svg.appendChild(el('path',{d:arcPath(rHubOut,rIn,a0,a1),fill:shade(base,-.12),stroke:'#fff','stroke-width':2}));
+    // band label (radial, centred on arc)
+    const mid=(a0+a1)/2, lr=(rHubOut+rIn)/2;
+    const [lx,ly]=pol(lr,mid); let deg=mid*180/Math.PI; let flip=(deg>90||deg<-90);
+    const rot=flip?deg+180:deg;
+    const t=el('text',{x:lx,y:ly,class:'cat-label','text-anchor':'middle','dominant-baseline':'central',
+      transform:`rotate(${rot} ${lx} ${ly})`,'font-size':(dim.length>9?11:12.5)});
+    t.textContent=dim; svg.appendChild(t);
+    i=j;
+  }
+  // element wedges
+  DATA.forEach((d,idx)=>{
+    const a0=start+idx*step, a1=start+(idx+1)*step, mid=(a0+a1)/2;
+    const base=CCOL[d.dimension];
+    const fill = idx%2===0 ? base : shade(base,.12);
+    const g=el('g',{class:'seg',tabindex:0,role:'button','aria-label':`${d.concept}, ${d.dimension} dimension. ${d.description}`,'data-idx':idx});
+    const p=el('path',{d:arcPath(rIn,rOut,a0,a1),fill,stroke:'#fff','stroke-width':2,class:'seg-path'});
+    g.appendChild(p);
+    // label radial
+    const lr=(rIn+rOut)/2; const [lx,ly]=pol(lr,mid);
+    let deg=mid*180/Math.PI; let flip=(deg>90||deg<-90); let rot=flip?deg+180:deg;
+    const name=d.concept;
+    const fs = name.length>13?8.4 : name.length>10?9.3 : 10.4;
+    const t=el('text',{x:lx,y:ly,class:'seg-label',fill:CTEXT[d.dimension],'text-anchor':'middle',
+      'dominant-baseline':'central',transform:`rotate(${rot} ${lx} ${ly})`,'font-size':fs});
+    t.textContent=name; g.appendChild(t);
+    g.addEventListener('click',()=>select(idx));
+    g.addEventListener('keydown',e=>onKey(e,idx));
+    svg.appendChild(g);
+  });
+  // hub
+  svg.appendChild(el('circle',{cx,cy,r:rHubOut,fill:'#14181c'}));
+  svg.appendChild(el('circle',{cx,cy,r:rHubOut-7,fill:'none',stroke:'#2c343c','stroke-width':1.5}));
+  const h1=el('text',{x:cx,y:cy-7,class:'hub-title','text-anchor':'middle','font-size':15}); h1.textContent='GAMIFICATION';
+  const h2=el('text',{x:cx,y:cy+12,class:'hub-title','text-anchor':'middle','font-size':15}); h2.textContent='TAXONOMY';
+  const h3=el('text',{x:cx,y:cy+31,class:'hub-sub','text-anchor':'middle','font-size':8.5}); h3.textContent='TODA ET AL. 2019';
+  svg.append(h1,h2,h3);
+  applyFilterToWheel();
+}
+
+function onKey(e,idx){
+  const segs=[...svg.querySelectorAll('.seg')];
+  if(e.key==='Enter'||e.key===' '){e.preventDefault();select(idx);}
+  else if(e.key==='ArrowRight'||e.key==='ArrowDown'){e.preventDefault();const n=segs[(idx+1)%N];n.focus();}
+  else if(e.key==='ArrowLeft'||e.key==='ArrowUp'){e.preventDefault();const n=segs[(idx-1+N)%N];n.focus();}
+}
+
+function select(idx){
+  activeIndex=idx;
+  svg.querySelectorAll('.seg').forEach(s=>s.classList.toggle('active', +s.dataset.idx===idx));
+  renderPanel(DATA[idx]);
+  // if filtered to another dim, clear filter so it isn't dimmed
+  if(activeFilter && DATA[idx].dimension!==activeFilter){setFilter(null);}
+  // sync list highlight
+  document.querySelectorAll('.lc').forEach(c=>c.style.boxShadow=(+c.dataset.idx===idx)?'0 0 0 3px '+CCOL[DATA[idx].dimension]:'');
+}
+
+function renderPanel(d){
+  document.getElementById('empty').hidden=true; document.getElementById('empty').style.display='none';
+  const wrap=document.getElementById('detail'); wrap.hidden=false;
+  const col=CCOL[d.dimension], txt=CTEXT[d.dimension];
+  const syn=d.synonyms.map(s=>`<span>${s}</span>`).join('');
+  wrap.innerHTML=`
+    <div class="panel-head" style="background:linear-gradient(135deg,${col},${shade(col,-.22)});color:${txt}">
+      <span class="pill" style="color:${txt}">${d.dimension}</span>
+      <h2>${d.concept}</h2>
+      ${syn?`<div class="syn">${syn}</div>`:''}
+    </div>
+    <div class="panel-body">
+      <p class="def">${d.description}.</p>
+      <div class="block example">
+        <h3>In your digital learning</h3>
+        <p>${d.example}</p>
+      </div>
+      <div class="block howto">
+        <h3>Toda&rsquo;s design note</h3>
+        <p>${d.howto}</p>
+      </div>
+    </div>
+    <div class="panel-foot">
+      <span>${activeIndex+1} of ${N} · ${d.dimension}</span>
+      <span class="navbtns">
+        <button type="button" id="prev">‹ Prev</button>
+        <button type="button" id="next">Next ›</button>
+      </span>
+    </div>`;
+  document.getElementById('prev').onclick=()=>{const segs=[...svg.querySelectorAll('.seg')];select((activeIndex-1+N)%N);};
+  document.getElementById('next').onclick=()=>{select((activeIndex+1)%N);};
+}
+
+/* ---------- filters ---------- */
+const filtersEl=document.getElementById('filters');
+CATS.forEach(c=>{
+  const b=document.createElement('button');
+  b.className='chip'; b.type='button'; b.setAttribute('aria-pressed','false');
+  b.style.setProperty('--cc',CCOL[c]);
+  b.innerHTML=`<span class="dot"></span>${c}`;
+  b.onclick=()=>setFilter(activeFilter===c?null:c);
+  filtersEl.appendChild(b);
+});
+function setFilter(c){activeFilter=c; applyFilterToWheel(); applyFilterToList();
+  [...filtersEl.children].forEach(b=>b.setAttribute('aria-pressed', b.textContent.trim()===c?'true':'false'));}
+function applyFilterToWheel(){
+  svg.querySelectorAll('.seg').forEach(s=>{
+    const dim=DATA[+s.dataset.idx].dimension;
+    s.classList.toggle('dim', activeFilter && dim!==activeFilter);
+  });
+}
+
+/* ---------- list view ---------- */
+function buildList(){
+  const lv=document.getElementById('listview'); lv.innerHTML='';
+  CATS.forEach(cat=>{
+    const items=DATA.map((d,i)=>({d,i})).filter(o=>o.d.dimension===cat);
+    const grp=document.createElement('div'); grp.className='cat-group';
+    grp.innerHTML=`<h2><span class="swatch" style="background:${CCOL[cat]}"></span>${cat} · <span style="color:var(--grey);font-weight:600">${items.length}</span></h2>`;
+    const cards=document.createElement('div'); cards.className='cards';
+    items.forEach(({d,i})=>{
+      const c=document.createElement('button'); c.className='lc'; c.type='button';
+      c.style.setProperty('--cc',CCOL[cat]); c.dataset.idx=i; c.dataset.dim=cat;
+      c.innerHTML=`<h3>${d.concept}</h3><p>${d.description}.</p>`;
+      c.onclick=()=>{select(i); document.getElementById('detail').scrollIntoView({behavior:'smooth',block:'nearest'});
+        if(!document.getElementById('stage').classList.contains('hide')){} };
+      cards.appendChild(c);
+    });
+    grp.appendChild(cards); lv.appendChild(grp);
+  });
+}
+function applyFilterToList(){
+  document.querySelectorAll('.lc').forEach(c=>{
+    c.classList.toggle('dimmed', activeFilter && c.dataset.dim!==activeFilter);
+  });
+  document.querySelectorAll('.cat-group').forEach(g=>{
+    const any=[...g.querySelectorAll('.lc')].some(c=>!c.classList.contains('dimmed'));
+    g.style.display=any?'':'none';
+  });
+}
+
+/* ---------- view toggle ---------- */
+const vWheel=document.getElementById('vWheel'), vList=document.getElementById('vList');
+function setView(mode){
+  const wheel=mode==='wheel';
+  vWheel.setAttribute('aria-pressed',wheel); vList.setAttribute('aria-pressed',!wheel);
+  document.getElementById('stage').classList.toggle('hide',!wheel);
+  document.getElementById('listview').classList.toggle('show',!wheel);
+}
+vWheel.onclick=()=>setView('wheel'); vList.onclick=()=>setView('list');
+
+/* ---------- surprise ---------- */
+document.getElementById('surprise').onclick=()=>{
+  let pool=DATA.map((d,i)=>i).filter(i=>!activeFilter||DATA[i].dimension===activeFilter);
+  let r=pool[Math.floor(Math.random()*pool.length)];
+  if(r===activeIndex&&pool.length>1)r=pool[(pool.indexOf(r)+1)%pool.length];
+  select(r);
+  const seg=svg.querySelector(`.seg[data-idx="${r}"]`); if(seg) seg.focus();
+};
+
+buildWheel(); buildList();
+</script>
+</body>
+</html>
